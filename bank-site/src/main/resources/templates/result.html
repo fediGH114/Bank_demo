@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Résultat du virement')}"><title>Résultat du virement · Meridian Bank</title></head>
+<body>
+<th:block th:replace="~{fragments/layout :: sprite}"></th:block>
+<a class="skip" href="#main">Aller au contenu</a>
+<header th:replace="~{fragments/layout :: customerNav('transfer', ${user})}"></header>
+
+<main id="main" class="page">
+
+  <section class="card result"
+           th:classappend="${outcome.accepted} ? 'result-ok' : (${outcome.insufficient} ? 'result-warn' : (${outcome.pending} ? 'result-hold' : 'result-fail'))"
+           role="status">
+
+    <span class="result-ico" aria-hidden="true">
+      <svg class="icon icon-lg" th:if="${outcome.accepted}"><use href="#i-check"/></svg>
+      <svg class="icon icon-lg" th:if="${outcome.insufficient}"><use href="#i-alert"/></svg>
+      <svg class="icon icon-lg" th:if="${outcome.pending}"><use href="#i-clock"/></svg>
+      <svg class="icon icon-lg" th:if="${outcome.failed}"><use href="#i-x"/></svg>
+    </span>
+
+    <div>
+      <p class="eyebrow" th:text="'Référence ' + ${outcome.reference}">Référence VIR-2026-000123</p>
+      <h1 th:if="${outcome.accepted}">Virement exécuté</h1>
+      <h1 th:if="${outcome.insufficient}">Solde insuffisant</h1>
+      <h1 th:if="${outcome.pending}">En attente de validation</h1>
+      <h1 th:if="${outcome.failed}">Virement refusé</h1>
+      <p class="lede muted" style="margin-top:10px" th:text="${outcome.message}">Votre virement a été exécuté.</p>
+    </div>
+
+    <dl class="kv" th:if="${outcome.insufficient}">
+      <div>
+        <dt>Solde du compte</dt>
+        <dd><span th:replace="~{fragments/layout :: money(${outcome.solde})}">5 000,00 €</span></dd>
+      </div>
+      <div>
+        <dt>Montant manquant</dt>
+        <dd><span th:replace="~{fragments/layout :: money(${outcome.manquant})}">2 000,00 €</span></dd>
+      </div>
+    </dl>
+
+    <div class="alert alert-info" th:if="${outcome.pending}">
+      <svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>
+      <span>Un administrateur doit valider ce virement. Aucun montant n’a été débité pour l’instant ; vous pouvez suivre son statut dans votre historique.</span>
+    </div>
+
+    <div class="alert alert-ok" th:if="${outcome.accepted}">
+      <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>
+      <span>Les soldes ont été mis à jour.</span>
+    </div>
+
+    <div class="actions">
+      <a class="btn btn-primary" th:href="@{/transfer}" href="/transfer"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg>Nouveau virement</a>
+      <a class="btn btn-secondary" th:href="@{/dashboard}" href="/dashboard">Retour aux comptes</a>
+      <a class="btn btn-ghost" th:href="@{/history}" href="/history">Voir l’historique</a>
+    </div>
+
+  </section>
+
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Nouveau client')}"><title>Nouveau client · Meridian Bank</title></head>
+<body>
+<th:block th:replace="~{fragments/layout :: sprite}"></th:block>
+<a class="skip" href="#main">Aller au contenu</a>
+<header th:replace="~{fragments/layout :: adminNav('customers', ${admin})}"></header>
+
+<main id="main" class="page">
+
+  <section class="page-head">
+    <p class="eyebrow">Back-office</p>
+    <h1>Nouveau client</h1>
+    <p class="lede">Crée l’accès du client et son premier compte. Un IBAN tunisien valide est généré automatiquement.</p>
+  </section>
+
+  <form class="card form" style="max-width:680px" th:action="@{/admin/customers}" action="/admin/customers" th:object="${form}" method="post">
+
+    <div class="grid grid-2">
+      <div class="field">
+        <label for="fullName">Nom complet</label>
+        <input type="text" th:field="*{fullName}" autocomplete="off" required>
+        <p class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}">Nom complet obligatoire</p>
+      </div>
+      <div class="field">
+        <label for="email">E-mail</label>
+        <input type="email" th:field="*{email}" autocomplete="off" required>
+        <p class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">E-mail invalide</p>
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="field">
+        <label for="username">Identifiant de connexion</label>
+        <input type="text" th:field="*{username}" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+        <p class="hint">3 à 30 caractères : lettres, chiffres, point, tiret.</p>
+        <p class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}">Identifiant obligatoire</p>
+      </div>
+      <div class="field">
+        <label for="password">Mot de passe initial</label>
+        <input type="password" th:field="*{password}" autocomplete="new-password" minlength="8" required>
+        <p class="hint">8 caractères minimum.</p>
+        <p class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Mot de passe obligatoire</p>
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="field">
+        <label for="accountLabel">Libellé du compte</label>
+        <input type="text" th:field="*{accountLabel}" required>
+        <p class="field-error" th:if="${#fields.hasErrors('accountLabel')}" th:errors="*{accountLabel}">Libellé obligatoire</p>
+      </div>
+      <div class="field">
+        <label for="openingBalance">Dépôt initial (EUR)</label>
+        <input type="number" th:field="*{openingBalance}" step="0.01" min="0" inputmode="decimal" required>
+        <p class="field-error" th:if="${#fields.hasErrors('openingBalance')}" th:errors="*{openingBalance}">Dépôt initial obligatoire</p>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn btn-primary"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Créer le client</button>
+      <a class="btn btn-ghost" th:href="@{/admin/customers}" href="/admin/customers">Annuler</a>
+    </div>
+  </form>
+
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

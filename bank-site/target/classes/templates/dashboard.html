@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Mes comptes')}"><title>Mes comptes · Meridian Bank</title></head>
+<body>
+<th:block th:replace="~{fragments/layout :: sprite}"></th:block>
+<a class="skip" href="#main">Aller au contenu</a>
+<header th:replace="~{fragments/layout :: customerNav('dashboard', ${user})}"></header>
+
+<main id="main" class="page">
+
+  <section class="page-head">
+    <p class="eyebrow">Espace client</p>
+    <h1>Bonjour, <span th:text="${user.fullName}">Amine Ben Salah</span></h1>
+    <p class="lede">Voici la situation de vos comptes et vos derniers mouvements.</p>
+  </section>
+
+  <section class="hero metal" aria-labelledby="total-label">
+    <div>
+      <p id="total-label" class="hero-label"><span class="led" aria-hidden="true"></span>Solde total</p>
+      <p class="hero-amount"><span th:replace="~{fragments/layout :: money(${totalBalance})}">17 000,00 €</span></p>
+    </div>
+    <a class="btn btn-primary" th:href="@{/transfer}" href="/transfer">
+      <svg class="icon" aria-hidden="true"><use href="#i-send"/></svg>Nouveau virement
+    </a>
+  </section>
+
+  <section aria-labelledby="accounts-title">
+    <div class="card-head">
+      <h2 id="accounts-title">Mes comptes</h2>
+    </div>
+    <div class="grid grid-2">
+      <article class="card acct" th:each="a : ${accounts}">
+        <div class="acct-top">
+          <span class="acct-name" th:text="${a.label}">Compte courant</span>
+          <span th:text="${a.currency}">EUR</span>
+        </div>
+        <p class="acct-balance"><span th:replace="~{fragments/layout :: money(${a.balance})}">5 000,00 €</span></p>
+        <div class="iban-row">
+          <span class="mono" th:text="${a.ibanFormatted}">TN51 0801 5000 1234 5678 9012</span>
+          <button type="button" class="chip" th:attr="data-copy=${a.iban},aria-label='Copier l’IBAN du compte ' + ${a.label}" data-copy="TN5108015000123456789012">
+            <span data-copy-label>Copier</span>
+          </button>
+        </div>
+      </article>
+      <p class="empty" th:if="${#lists.isEmpty(accounts)}">Aucun compte pour le moment.</p>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="recent-title">
+    <div class="card-head">
+      <h2 id="recent-title">Derniers mouvements</h2>
+      <a class="btn btn-secondary btn-sm" th:href="@{/history}" href="/history">Tout l’historique</a>
+    </div>
+
+    <ul class="tx-list" th:unless="${#lists.isEmpty(recent)}">
+      <th:block th:each="t : ${recent}"
+                th:with="outgoing=${ownIbans.contains(t.sourceIban)}, internal=${ownIbans.contains(t.sourceIban) and ownIbans.contains(t.destinationIban)}">
+        <!-- Un destinataire ne voit que les virements recus qui ont abouti -->
+        <li th:if="${outgoing or t.status.name() == 'COMPLETED'}">
+          <span class="tx-ico" aria-hidden="true">
+            <svg class="icon"><use th:attr="href=${internal ? '#i-swap' : (outgoing ? '#i-up' : '#i-down')}" href="#i-up"/></svg>
+          </span>
+          <div>
+            <p class="tx-title" th:text="${internal ? 'Entre vos comptes' : (outgoing ? 'Vers ' + t.destinationIbanFormatted : 'De ' + t.sourceIbanFormatted)}">Vers TN59 1000 6035 1835 9847 8831</p>
+            <p class="tx-meta">
+              <span th:text="${#temporals.format(t.createdAt, 'dd/MM/yyyy HH:mm')}">12/12/2026 21:05</span>
+              <span class="mono" th:text="${t.reference}">VIR-2026-000123</span>
+              <span th:replace="~{fragments/layout :: statusBadge(${t.status})}"><span class="badge badge-completed">Exécuté</span></span>
+            </p>
+          </div>
+          <p class="tx-amount"
+             th:classappend="${(t.status.name() == 'FAILED' or t.status.name() == 'REJECTED') ? 'void' : (internal ? '' : (outgoing ? 'neg' : 'pos'))}">
+            <span th:text="${internal ? '' : (outgoing ? '− ' : '+ ')}">− </span><span th:replace="~{fragments/layout :: money(${t.amount})}">1 250,00 €</span>
+          </p>
+        </li>
+      </th:block>
+    </ul>
+    <p class="empty" th:if="${#lists.isEmpty(recent)}">Aucun mouvement pour le moment.</p>
+  </section>
+
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

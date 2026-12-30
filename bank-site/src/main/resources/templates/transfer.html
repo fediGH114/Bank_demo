@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Nouveau virement')}"><title>Nouveau virement · Meridian Bank</title></head>
+<body>
+<th:block th:replace="~{fragments/layout :: sprite}"></th:block>
+<a class="skip" href="#main">Aller au contenu</a>
+<header th:replace="~{fragments/layout :: customerNav('transfer', ${user})}"></header>
+
+<main id="main" class="page">
+
+  <section class="page-head">
+    <p class="eyebrow">Virement</p>
+    <h1>Envoyer de l’argent</h1>
+    <p class="lede">Choisissez le compte à débiter, indiquez l’IBAN du destinataire et le montant. Le virement est contrôlé avant d’être exécuté.</p>
+  </section>
+
+  <div class="grid grid-main">
+
+    <form class="card form" th:action="@{/transfer}" action="/transfer" th:object="${form}" method="post">
+
+      <div class="alert alert-bad" role="alert" th:if="${#fields.hasGlobalErrors()}">
+        <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+        <div>
+          <strong>Le virement n’a pas pu être envoyé</strong>
+          <ul>
+            <li th:each="e : ${#fields.globalErrors()}" th:text="${e}">IBAN du destinataire invalide</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="sourceAccountId">Compte à débiter</label>
+        <select th:field="*{sourceAccountId}" required>
+          <option th:each="a : ${accounts}"
+                  th:value="${a.id}"
+                  th:attr="data-balance=${a.balance},data-iban=${a.iban}"
+                  th:text="${a.label + ' · ' + a.ibanFormatted + ' · ' + #numbers.formatDecimal(a.balance, 1, 'WHITESPACE', 2, 'COMMA') + ' €'}"
+                  value="1" data-balance="5000.00">Compte courant · TN51 0801 5000 1234 5678 9012 · 5 000,00 €</option>
+        </select>
+        <p class="field-error" th:if="${#fields.hasErrors('sourceAccountId')}" th:errors="*{sourceAccountId}">Choisissez le compte à débiter</p>
+      </div>
+
+      <div class="field">
+        <label for="destinationIban">IBAN du destinataire</label>
+        <input type="text" th:field="*{destinationIban}" class="mono-input" data-iban autocomplete="off" spellcheck="false" placeholder="TN59 1000 6035 1835 9847 8831" required>
+        <p class="field-error" th:if="${#fields.hasErrors('destinationIban')}" th:errors="*{destinationIban}">Saisissez l’IBAN du destinataire</p>
+        <div class="chips" th:if="${#lists.size(accounts) > 1}">
+          <button type="button" class="chip" th:each="a : ${accounts}" th:attr="data-fill-iban=${a.iban}" th:text="${'Mon compte · ' + a.label + ' (…' + a.iban.substring(a.iban.length() - 4) + ')'}" data-fill-iban="TN7208015000987654321098">Mon compte · Épargne (…1098)</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="amount">Montant (EUR)</label>
+        <input type="number" th:field="*{amount}" class="amount-input" step="0.01" min="0.01" inputmode="decimal" placeholder="0,00" required>
+        <p class="field-error" th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}">Saisissez un montant</p>
+      </div>
+
+      <div id="tier" class="tier" data-tier="idle" aria-live="polite">
+        <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+        <span data-tier-text>Saisissez un montant pour voir comment il sera traité.</span>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">
+        <svg class="icon" aria-hidden="true"><use href="#i-send"/></svg>Exécuter le virement
+      </button>
+    </form>
+
+    <aside class="card" aria-labelledby="rules-title">
+      <div class="card-head">
+        <h2 id="rules-title">Avant d’envoyer</h2>
+      </div>
+      <dl class="kv">
+        <div>
+          <dt>Solde du compte</dt>
+          <dd id="selected-balance" class="money">—</dd>
+        </div>
+        <div>
+          <dt>Plafond réglementaire</dt>
+          <dd class="money">10 000,00 €</dd>
+        </div>
+      </dl>
+      <ul class="auth-points" style="margin-top:20px">
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Jusqu’au solde disponible : exécution immédiate</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>Au-delà du solde : le virement est refusé</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>Au-delà de 10 000,00 € : validation manuelle</li>
+      </ul>
+    </aside>
+
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

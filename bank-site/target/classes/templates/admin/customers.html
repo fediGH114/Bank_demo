@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Clients')}"><title>Clients · Meridian Bank</title></head>
+<body>
+<th:block th:replace="~{fragments/layout :: sprite}"></th:block>
+<a class="skip" href="#main">Aller au contenu</a>
+<header th:replace="~{fragments/layout :: adminNav('customers', ${admin})}"></header>
+
+<main id="main" class="page">
+
+  <section class="page-head page-head-row">
+    <div>
+      <p class="eyebrow">Back-office</p>
+      <h1>Clients</h1>
+      <p class="lede">Un client désactivé ne peut plus se connecter.</p>
+    </div>
+    <a class="btn btn-primary" th:href="@{/admin/customers/new}" href="/admin/customers/new">
+      <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Nouveau client
+    </a>
+  </section>
+
+  <div class="alert alert-info" role="status" th:if="${flash}">
+    <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>
+    <span th:text="${flash}">Statut du client mis à jour.</span>
+  </div>
+
+  <section class="card" aria-label="Liste des clients">
+    <div class="table-wrap" th:unless="${#lists.isEmpty(customers)}">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Client</th>
+            <th scope="col">Comptes</th>
+            <th scope="col" class="num">Encours</th>
+            <th scope="col">Statut</th>
+            <th scope="col"><span class="sr-only">Action</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="c : ${customers}">
+            <td>
+              <strong th:text="${c.user.fullName}">Amine Ben Salah</strong>
+              <small class="mono" th:text="'@' + ${c.user.username}">@amine</small>
+              <small th:text="${c.user.email}">amine@meridian.demo</small>
+            </td>
+            <td>
+              <div th:each="a : ${c.accounts}" style="margin-bottom:8px">
+                <span th:text="${a.label}">Compte courant</span>
+                <small class="mono" th:text="${a.ibanFormatted}">TN51 0801 5000 1234 5678 9012</small>
+              </div>
+            </td>
+            <td class="num"><span th:replace="~{fragments/layout :: money(${c.total})}">17 000,00 €</span></td>
+            <td>
+              <span class="badge" th:classappend="${c.user.enabled} ? 'badge-on' : 'badge-off'" th:text="${c.user.enabled} ? 'Actif' : 'Désactivé'">Actif</span>
+            </td>
+            <td>
+              <form th:action="@{/admin/customers/{id}/toggle(id=${c.user.id})}" action="#" method="post"
+                    th:attr="data-confirm=${c.user.enabled} ? 'Désactiver ce client ?' : 'Réactiver ce client ?'">
+                <button type="submit" class="btn btn-ghost btn-sm" th:text="${c.user.enabled} ? 'Désactiver' : 'Activer'">Désactiver</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="empty" th:if="${#lists.isEmpty(customers)}">Aucun client pour le moment.</p>
+  </section>
+
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

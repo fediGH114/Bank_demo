@@ -1,0 +1,27 @@
+server:
+  port: 8082
+  servlet:
+    session:
+      timeout: 15m
+      cookie:
+        http-only: true
+        same-site: lax
+
+spring:
+  application:
+    name: bank-site
+  datasource:
+    url: jdbc:postgresql://localhost:5432/bankdb
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:fffggghhh12345}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+  thymeleaf:
+    cache: false
+
+bank:
+  soap:
+    url: http://localhost:8081/virement
+    api-key: ${BANK_SOAP_APIKEY:BANK-TOKEN-999}

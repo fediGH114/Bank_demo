@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Virements')}"><title>Virements · Meridian Bank</title></head>
+<body>
+<th:block th:replace="~{fragments/layout :: sprite}"></th:block>
+<a class="skip" href="#main">Aller au contenu</a>
+<header th:replace="~{fragments/layout :: adminNav('transactions', ${admin})}"></header>
+
+<main id="main" class="page">
+
+  <section class="page-head">
+    <p class="eyebrow">Back-office</p>
+    <h1>Tous les virements</h1>
+    <p class="lede">Les 100 derniers virements de la banque, tous statuts confondus.</p>
+  </section>
+
+  <section class="card" aria-label="Liste des virements">
+    <div class="chips" role="group" aria-label="Filtrer par statut" style="margin-bottom:16px">
+      <button type="button" class="chip is-on" data-filter="ALL" aria-pressed="true">Tous</button>
+      <button type="button" class="chip" data-filter="PENDING_REVIEW" aria-pressed="false">En validation</button>
+      <button type="button" class="chip" data-filter="COMPLETED" aria-pressed="false">Exécutés</button>
+      <button type="button" class="chip" data-filter="FAILED" aria-pressed="false">Échoués</button>
+      <button type="button" class="chip" data-filter="REJECTED" aria-pressed="false">Rejetés</button>
+    </div>
+
+    <div class="table-wrap" th:unless="${#lists.isEmpty(transactions)}">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Référence</th>
+            <th scope="col">De → vers</th>
+            <th scope="col">Statut</th>
+            <th scope="col" class="num">Montant</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="t : ${transactions}" th:attr="data-status=${t.status.name()}" data-status="COMPLETED">
+            <td th:text="${#temporals.format(t.createdAt, 'dd/MM/yyyy HH:mm')}">12/12/2026 21:05</td>
+            <td class="mono" th:text="${t.reference}">VIR-2026-000123</td>
+            <td>
+              <span th:text="${ibanOwners.get(t.sourceIban) ?: 'Compte inconnu'}">Amine Ben Salah</span>
+              →
+              <span th:text="${ibanOwners.get(t.destinationIban) ?: 'Banque externe'}">Sarra Trabelsi</span>
+              <small th:if="${t.detail != null}" th:text="${t.detail}">Virement exécuté</small>
+              <small th:if="${t.reviewedBy != null}" th:text="'Décision de ' + ${t.reviewedBy} + ' le ' + ${#temporals.format(t.reviewedAt, 'dd/MM/yyyy HH:mm')}">Décision de admin le 12/12/2026 22:00</small>
+            </td>
+            <td><span th:replace="~{fragments/layout :: statusBadge(${t.status})}"><span class="badge badge-completed">Exécuté</span></span></td>
+            <td class="num"><span th:replace="~{fragments/layout :: money(${t.amount})}">1 250,00 €</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="empty" th:if="${#lists.isEmpty(transactions)}">Aucun virement pour le moment.</p>
+  </section>
+
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Erreur')}"><title>Erreur · Meridian Bank</title></head>
+<body>
+<th:block th:replace="~{fragments/layout :: sprite}"></th:block>
+
+<main class="page" style="min-height:80vh;justify-content:center">
+  <section class="card result" role="alert" style="text-align:left">
+    <span class="result-ico" style="background:var(--bad-bg);color:var(--bad);border-color:#D9A29C" aria-hidden="true">
+      <svg class="icon icon-lg"><use href="#i-alert"/></svg>
+    </span>
+    <div>
+      <p class="eyebrow">Erreur <span th:text="${status}">404</span></p>
+      <h1>Cette page n’est pas disponible</h1>
+      <p class="lede muted" style="margin-top:10px">La page demandée n’existe pas ou vous n’y avez pas accès.</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-primary" th:href="@{/}" href="/">Retour à l’accueil</a>
+    </div>
+  </section>
+</main>
+
+</body>
+</html>

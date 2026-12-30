@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-BankApplication<com.bank-bank-site>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.bank.BankApplication",
+            "projectName": "com.bank-bank-site",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}

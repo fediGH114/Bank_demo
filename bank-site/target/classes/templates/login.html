@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/layout :: head('Connexion')}"><title>Connexion · Meridian Bank</title></head>
+<body>
+<th:block th:replace="~{fragments/layout :: sprite}"></th:block>
+
+<div class="auth">
+
+  <section class="auth-brand metal" aria-label="Présentation">
+    <a class="brand" th:href="@{/login}" href="/login" aria-label="Meridian Bank">
+      <svg th:replace="~{fragments/layout :: logo}" class="brand-mark" viewBox="0 0 40 40"></svg>
+      <span>Meridian<small>Bank</small></span>
+    </a>
+
+    <div>
+      <p class="eyebrow">Banque en ligne</p>
+      <h1>Vos comptes, en toute clarté.</h1>
+      <p class="lede">Consultez vos soldes, envoyez des virements et suivez chaque opération. Chaque virement est contrôlé avant d’être exécuté.</p>
+    </div>
+
+    <ul class="auth-points">
+      <li><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Accès protégé par identifiant et mot de passe</li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>Plafond réglementaire et solde vérifiés à chaque virement</li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-log"/></svg>Historique complet de vos opérations</li>
+    </ul>
+  </section>
+
+  <section class="auth-panel">
+    <div class="card auth-card">
+      <div>
+        <p class="eyebrow">Connexion sécurisée</p>
+        <h2>Accéder à mon espace</h2>
+      </div>
+
+      <div class="alert alert-bad" role="alert" th:if="${param.error}">
+        <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+        <span>Identifiant ou mot de passe incorrect, ou compte désactivé.</span>
+      </div>
+      <div class="alert alert-ok" role="status" th:if="${param.logout}">
+        <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>
+        <span>Vous avez été déconnecté.</span>
+      </div>
+
+      <form class="form" th:action="@{/login}" action="/login" method="post">
+        <div class="field">
+          <label for="username">Identifiant</label>
+          <input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
+        </div>
+        <div class="field">
+          <label for="password">Mot de passe</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Se connecter</button>
+      </form>
+    </div>
+
+    <!-- Demo uniquement : supprimer ce bloc avant toute mise en ligne -->
+    <div class="demo-box">
+      <p>Démo : remplir le formulaire avec un compte de test</p>
+      <div class="chips">
+        <button type="button" class="chip" data-demo-user="amine" data-demo-pass="Amine#2026!">Client · Amine</button>
+        <button type="button" class="chip" data-demo-user="sarra" data-demo-pass="Sarra#2026!">Client · Sarra</button>
+        <button type="button" class="chip" data-demo-user="admin" data-demo-pass="Admin#2026!">Administrateur</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+</body>
+</html>
